@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore products using the DummyJSON API.">
+  <title>Products Explorer</title>
+  <link rel="preconnect" href="https://dummyjson.com">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Products Explorer home">Product<span>Explorer</span></a>
+    <p>Discover something useful today.</p>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">DUMMYJSON API PROJECT</p>
+      <h1>Explore our products</h1>
+      <p class="intro-copy">Browse products, search by name, and open any item to see its details.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Product filters">
+      <label class="search-box">
+        <span class="sr-only">Search products</span>
+        <input id="searchInput" type="search" placeholder="Search products..." autocomplete="off">
+      </label>
+      <label class="filter-box">
+        <span class="sr-only">Filter by category</span>
+        <select id="categorySelect">
+          <option value="all">All categories</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="results-line">
+      <p id="resultsCount" aria-live="polite">Loading products...</p>
+      <button id="retryButton" class="text-button" type="button" hidden>Try again</button>
+    </div>
+
+    <section id="status" class="status" role="status" aria-live="polite">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Loading products, please wait...</p>
+    </section>
+
+    <section id="productGrid" class="product-grid" aria-label="Products"></section>
+  </main>
+
+  <dialog id="productDialog" class="product-dialog">
+    <button id="closeDialog" class="close-button" type="button" aria-label="Close details">×</button>
+    <div id="productDetails"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <p>Built with HTML, CSS, JavaScript Modules and DummyJSON API.</p>
+  </footer>
+</body>
+</html>
