@@ -1,60 +1,296 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore products using the DummyJSON API.">
-  <title>Products Explorer</title>
-  <link rel="preconnect" href="https://dummyjson.com">
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/app.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Products Store</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .product-card {
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="Products Explorer home">Product<span>Explorer</span></a>
-    <p>Discover something useful today.</p>
-  </header>
 
-  <main class="container">
-    <section class="intro">
-      <p class="eyebrow">DUMMYJSON API PROJECT</p>
-      <h1>Explore our products</h1>
-      <p class="intro-copy">Browse products, search by name, and open any item to see its details.</p>
-    </section>
+<body class="bg-gray-100">
 
-    <section class="toolbar" aria-label="Product filters">
-      <label class="search-box">
-        <span class="sr-only">Search products</span>
-        <input id="searchInput" type="search" placeholder="Search products..." autocomplete="off">
-      </label>
-      <label class="filter-box">
-        <span class="sr-only">Filter by category</span>
-        <select id="categorySelect">
-          <option value="all">All categories</option>
-        </select>
-      </label>
-    </section>
+    <!-- Header -->
+    <header class="bg-blue-700 text-white p-6 text-center">
+        <h1 class="text-3xl font-bold">
+            My Products Store
+        </h1>
 
-    <div class="results-line">
-      <p id="resultsCount" aria-live="polite">Loading products...</p>
-      <button id="retryButton" class="text-button" type="button" hidden>Try again</button>
-    </div>
+        <p class="mt-2">
+            Explore Our Products
+        </p>
+    </header>
 
-    <section id="status" class="status" role="status" aria-live="polite">
-      <span class="loader" aria-hidden="true"></span>
-      <p>Loading products, please wait...</p>
-    </section>
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
 
-    <section id="productGrid" class="product-grid" aria-label="Products"></section>
-  </main>
+        <h2 class="text-2xl font-bold mb-6 text-center">
+            Available Products
+        </h2>
 
-  <dialog id="productDialog" class="product-dialog">
-    <button id="closeDialog" class="close-button" type="button" aria-label="Close details">×</button>
-    <div id="productDetails"></div>
-  </dialog>
+        <!-- Loading -->
+        <div id="loading"
+             class="text-center text-blue-600 hidden">
+            Loading products...
+        </div>
 
-  <footer class="site-footer">
-    <p>Built with HTML, CSS, JavaScript Modules and DummyJSON API.</p>
-  </footer>
+        <!-- Error -->
+        <div id="error"
+             class="text-center text-red-600 hidden">
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty"
+             class="text-center text-gray-600 hidden">
+            No products found.
+        </div>
+
+        <!-- Products -->
+        <div id="products"
+             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+        <!-- Product Details -->
+        <div id="details"
+             class="hidden mt-8 bg-white p-6 rounded-lg shadow">
+        </div>
+
+    </main>
+
+    <script>
+
+        // API URL
+        const API_URL = "https://dummyjson.com/products";
+
+        // HTML Elements
+        const productsContainer =
+            document.getElementById("products");
+
+        const loading =
+            document.getElementById("loading");
+
+        const error =
+            document.getElementById("error");
+
+        const empty =
+            document.getElementById("empty");
+
+        const details =
+            document.getElementById("details");
+
+
+        // Store products
+        let allProducts = [];
+
+
+        // Fetch Products
+        async function getProducts() {
+
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error(
+                    `HTTP Error: ${response.status}`
+                );
+            }
+
+            const data = await response.json();
+
+            return data.products;
+        }
+
+
+        // Display Products
+        function displayProducts(products) {
+
+            productsContainer.innerHTML = "";
+
+            productsContainer.innerHTML = products.map(product => `
+
+                <div class="bg-white rounded-lg shadow p-4 product-card">
+
+                    <img
+                        src="${product.thumbnail}"
+                        alt="${product.title}"
+                        class="w-full h-48 object-contain"
+                    >
+
+                    <h3 class="text-xl font-bold mt-3">
+                        ${product.title}
+                    </h3>
+
+                    <p class="text-gray-600 mt-2">
+                        Price: $${product.price}
+                    </p>
+
+                    <p class="text-yellow-500 mt-2">
+                        Rating: ${product.rating}
+                    </p>
+
+                    <button
+                        class="bg-blue-600 text-white px-4 py-2 rounded mt-4 hover:bg-blue-800"
+                        data-id="${product.id}">
+
+                        View Details
+
+                    </button>
+
+                </div>
+
+            `).join("");
+
+        }
+
+
+        // Display Product Details
+        function showProductDetails(id) {
+
+            const product = allProducts.find(
+                item => item.id === id
+            );
+
+            if (!product) return;
+
+            details.classList.remove("hidden");
+
+            details.innerHTML = `
+
+                <h2 class="text-2xl font-bold mb-4">
+                    ${product.title}
+                </h2>
+
+                <img
+                    src="${product.thumbnail}"
+                    alt="${product.title}"
+                    class="w-48 h-48 object-contain"
+                >
+
+                <p class="mt-3">
+                    ${product.description}
+                </p>
+
+                <p class="font-bold mt-3">
+                    Price: $${product.price}
+                </p>
+
+                <p class="mt-2">
+                    Category: ${product.category}
+                </p>
+
+                <p class="mt-2">
+                    Brand: ${product.brand || "Not available"}
+                </p>
+
+                <button
+                    id="closeDetails"
+                    class="bg-red-600 text-white px-4 py-2 rounded mt-4">
+
+                    Close Details
+
+                </button>
+
+            `;
+
+            document.getElementById("closeDetails")
+                .addEventListener("click", () => {
+                    details.classList.add("hidden");
+                });
+
+            details.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+
+        // Load Products
+        async function loadProducts() {
+
+            loading.classList.remove("hidden");
+
+            error.classList.add("hidden");
+
+            empty.classList.add("hidden");
+
+            productsContainer.innerHTML = "";
+
+            details.classList.add("hidden");
+
+
+            try {
+
+                allProducts = await getProducts();
+
+                if (allProducts.length === 0) {
+
+                    empty.classList.remove("hidden");
+
+                    return;
+
+                }
+
+                displayProducts(allProducts);
+
+            }
+
+            catch (err) {
+
+                error.textContent =
+                    "Failed to load products: " + err.message;
+
+                error.classList.remove("hidden");
+
+            }
+
+            finally {
+
+                loading.classList.add("hidden");
+
+            }
+
+        }
+
+
+        // Handle Click Events
+        productsContainer.addEventListener("click", (event) => {
+
+            const button = event.target.closest("button[data-id]");
+
+            if (!button) return;
+
+            const productId = Number(button.dataset.id);
+
+            showProductDetails(productId);
+
+        });
+
+
+        // Start Application
+        loadProducts();
+
+    </script>
+
 </body>
 </html>
